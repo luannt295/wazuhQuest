@@ -54,10 +54,13 @@ type TranslationKey =
   | 'decoderQuestion'
   | 'ruleIdQuestion'
   | 'srcIpQuestion'
+  | 'userQuestion'
+  | 'dirtySignalQuestion'
   | 'finalFlagQuestion'
   | 'checkFlagQuestions'
   | 'flagQuestionsPassed'
-  | 'flagQuestionsNeedWork';
+  | 'flagQuestionsNeedWork'
+  | 'startChallengeFirst';
 
 const translations: Record<Language, Record<TranslationKey, string>> = {
   en: {
@@ -98,7 +101,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     hints: 'Hints',
     hint: 'Hint',
     howToFindFlag: 'How to find the FLAG',
-    flagPathGuide: 'Run wazuh-logtest, confirm the decoder/rule output, then use the lesson keyword in FLAG{...} format.',
+    flagPathGuide: 'Run wazuh-logtest, identify the dirty log and IOC evidence, then confirm the answers to reveal the FLAG.',
     missionQuestions: 'Mission questions',
     chooseAnswer: 'Choose an answer',
     checkAnswers: 'Check answers',
@@ -111,10 +114,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     decoderQuestion: 'Which decoder matched in phase 2?',
     ruleIdQuestion: 'Which rule ID matched in phase 3?',
     srcIpQuestion: 'Which source IP was extracted?',
+    userQuestion: 'Which account appears in the dirty log?',
+    dirtySignalQuestion: 'What suspicious log signal proves this is dirty?',
     finalFlagQuestion: 'What FLAG should you submit?',
-    checkFlagQuestions: 'Check FLAG questions',
-    flagQuestionsPassed: 'Correct. You have enough evidence to submit the FLAG.',
-    flagQuestionsNeedWork: 'Not yet. Read the simulator phases again before using hints.'
+    checkFlagQuestions: 'Confirm evidence',
+    flagQuestionsPassed: 'Correct. The FLAG has been revealed from your verified evidence.',
+    flagQuestionsNeedWork: 'Not yet. Read the simulator phases and dirty log evidence again.',
+    startChallengeFirst: 'Start the challenge before revealing the FLAG.'
   },
   vi: {
     dashboard: 'Bảng điều khiển',
@@ -154,7 +160,7 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     hints: 'Gợi ý',
     hint: 'Gợi ý',
     howToFindFlag: 'Cách tìm FLAG',
-    flagPathGuide: 'Chạy wazuh-logtest, xác nhận decoder/rule, rồi dùng keyword của bài theo format FLAG{...}.',
+    flagPathGuide: 'Chạy wazuh-logtest, xác định log bẩn và IOC, rồi xác nhận bằng câu trả lời để hiện FLAG.',
     missionQuestions: 'Câu hỏi nhiệm vụ',
     chooseAnswer: 'Chọn đáp án',
     checkAnswers: 'Kiểm tra đáp án',
@@ -167,10 +173,13 @@ const translations: Record<Language, Record<TranslationKey, string>> = {
     decoderQuestion: 'Decoder nào match ở phase 2?',
     ruleIdQuestion: 'Rule ID nào match ở phase 3?',
     srcIpQuestion: 'Source IP nào được extract?',
+    userQuestion: 'Tài khoản nào xuất hiện trong log bẩn?',
+    dirtySignalQuestion: 'Dấu hiệu log bẩn nào chứng minh sự kiện này đáng nghi?',
     finalFlagQuestion: 'FLAG cần nộp là gì?',
-    checkFlagQuestions: 'Kiểm tra câu hỏi FLAG',
-    flagQuestionsPassed: 'Đúng. Bạn đã có đủ bằng chứng để nộp FLAG.',
-    flagQuestionsNeedWork: 'Chưa đúng. Hãy đọc lại các phase của simulator trước khi xem hint.'
+    checkFlagQuestions: 'Xác nhận bằng chứng',
+    flagQuestionsPassed: 'Đúng. FLAG đã tự hiện từ bằng chứng bạn xác minh.',
+    flagQuestionsNeedWork: 'Chưa đúng. Hãy đọc lại simulator và bằng chứng log bẩn.',
+    startChallengeFirst: 'Hãy bắt đầu thử thách trước khi reveal FLAG.'
   }
 };
 

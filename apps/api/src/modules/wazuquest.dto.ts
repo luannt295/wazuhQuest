@@ -28,3 +28,23 @@ export class SubmitFlagDto {
   @IsString()
   flag!: string;
 }
+
+export class RevealFlagDto {
+  @IsString()
+  sessionId!: string;
+
+  @IsString()
+  decoder!: string;
+
+  @IsString()
+  ruleId!: string;
+
+  @IsString()
+  srcip!: string;
+
+  @IsString()
+  user!: string;
+
+  @IsString()
+  dirtySignal!: string;
+}

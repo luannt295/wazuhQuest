@@ -369,23 +369,35 @@ async function main() {
         update: {
           lessonId: lesson.id,
           title: levelLesson.challengeTitle,
-          prompt: `Complete the ${level.level} Wazuh lesson, run the simulator, then submit the FLAG.`,
-          condition: { expectedStaticFlag: levelLesson.flag }
+          prompt: `Complete the ${level.level} Wazuh lesson, run the simulator, identify the dirty log evidence, then reveal the FLAG.`,
+          condition: {
+            requiredDecoder: 'sshd',
+            requiredRuleId: '5710',
+            requiredSrcip: '10.10.10.20',
+            requiredUser: 'admin',
+            requiredDirtySignal: 'failed password'
+          }
         },
         create: {
           lessonId: lesson.id,
           slug: `${levelLesson.slug}-challenge`,
           title: levelLesson.challengeTitle,
-          prompt: `Complete the ${level.level} Wazuh lesson, run the simulator, then submit the FLAG.`,
+          prompt: `Complete the ${level.level} Wazuh lesson, run the simulator, identify the dirty log evidence, then reveal the FLAG.`,
           type: level.level === 'Expert' ? 'BOSS_FIGHT' : level.level === 'Junior' ? 'RULE_BUILDER' : 'LOG_DETECTIVE',
           difficulty: level.level === 'Expert' ? 'HARD' : level.level === 'Junior' ? 'MEDIUM' : 'EASY',
-          condition: { expectedStaticFlag: levelLesson.flag },
+          condition: {
+            requiredDecoder: 'sshd',
+            requiredRuleId: '5710',
+            requiredSrcip: '10.10.10.20',
+            requiredUser: 'admin',
+            requiredDirtySignal: 'failed password'
+          },
           hints: {
             create: [
               { level: 1, body: 'Start with decoder and alert fields.', xpCost: 5 },
               { level: 2, body: 'Compare rule ID, level, groups, and MITRE mapping.', xpCost: 10 },
               { level: 3, body: 'Run the provided log through the simulator before submitting.', xpCost: 15 },
-              { level: 4, body: `Near-complete clue: use the keyword from ${levelLesson.flag.replace('FLAG{', '').replace('}', '')}.`, xpCost: 20 }
+              { level: 4, body: 'Confirm the dirty signal, account, and source IP from the decoded alert before revealing the FLAG.', xpCost: 20 }
             ]
           }
         }
@@ -394,13 +406,13 @@ async function main() {
       await prisma.challengeHint.upsert({
         where: { challengeId_level: { challengeId: challenge.id, level: 4 } },
         update: {
-          body: `Near-complete clue: use the keyword from ${levelLesson.flag.replace('FLAG{', '').replace('}', '')}.`,
+          body: 'Confirm the dirty signal, account, and source IP from the decoded alert before revealing the FLAG.',
           xpCost: 20
         },
         create: {
           challengeId: challenge.id,
           level: 4,
-          body: `Near-complete clue: use the keyword from ${levelLesson.flag.replace('FLAG{', '').replace('}', '')}.`,
+          body: 'Confirm the dirty signal, account, and source IP from the decoded alert before revealing the FLAG.',
           xpCost: 20
         }
       });

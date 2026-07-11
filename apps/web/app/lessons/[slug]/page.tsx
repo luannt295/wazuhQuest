@@ -37,7 +37,7 @@ export default function LessonPage() {
   const [message, setMessage] = useState('');
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [quizMessage, setQuizMessage] = useState('');
-  const [flagAnswers, setFlagAnswers] = useState({ decoder: '', ruleId: '', srcip: '', flag: '' });
+  const [flagAnswers, setFlagAnswers] = useState({ decoder: '', ruleId: '', srcip: '', user: '', dirtySignal: '' });
   const [flagQuestionMessage, setFlagQuestionMessage] = useState('');
   const [showHints, setShowHints] = useState(false);
   const challenge = useMemo(() => lesson?.challenges[0], [lesson]);
@@ -89,19 +89,21 @@ export default function LessonPage() {
     setQuizMessage(passed ? t('quizPassed') : t('quizNeedsWork'));
   }
 
-  function expectedFlagForLesson() {
-    return `FLAG{${slug.replaceAll('-', '_')}}`;
-  }
-
-  function checkFlagQuestions() {
-    const normalizedFlag = flagAnswers.flag.trim();
-    const passed =
-      flagAnswers.decoder.trim().toLowerCase() === 'sshd' &&
-      flagAnswers.ruleId.trim() === '5710' &&
-      flagAnswers.srcip.trim() === '10.10.10.20' &&
-      normalizedFlag === expectedFlagForLesson();
-    setFlagQuestionMessage(passed ? t('flagQuestionsPassed') : t('flagQuestionsNeedWork'));
-    if (passed) setFlag(normalizedFlag);
+  async function checkFlagQuestions() {
+    if (!challenge || !sessionId) {
+      setFlagQuestionMessage(t('startChallengeFirst'));
+      return;
+    }
+    try {
+      const result = await api<{ flag: string }>(`/challenges/${challenge.slug}/reveal-flag`, {
+        method: 'POST',
+        body: JSON.stringify({ sessionId, ...flagAnswers })
+      });
+      setFlag(result.flag);
+      setFlagQuestionMessage(t('flagQuestionsPassed'));
+    } catch {
+      setFlagQuestionMessage(t('flagQuestionsNeedWork'));
+    }
   }
 
   return (
@@ -209,12 +211,21 @@ export default function LessonPage() {
                   />
                 </label>
                 <label className="grid gap-2 text-sm text-slate-300">
-                  {t('finalFlagQuestion')}
+                  {t('userQuestion')}
                   <input
                     className="rounded-md border border-line bg-background px-3 py-2 text-white"
-                    onChange={(event) => setFlagAnswers((current) => ({ ...current, flag: event.target.value }))}
-                    placeholder="FLAG{...}"
-                    value={flagAnswers.flag}
+                    onChange={(event) => setFlagAnswers((current) => ({ ...current, user: event.target.value }))}
+                    placeholder="admin"
+                    value={flagAnswers.user}
+                  />
+                </label>
+                <label className="grid gap-2 text-sm text-slate-300 md:col-span-2">
+                  {t('dirtySignalQuestion')}
+                  <input
+                    className="rounded-md border border-line bg-background px-3 py-2 text-white"
+                    onChange={(event) => setFlagAnswers((current) => ({ ...current, dirtySignal: event.target.value }))}
+                    placeholder="Failed password"
+                    value={flagAnswers.dirtySignal}
                   />
                 </label>
               </div>

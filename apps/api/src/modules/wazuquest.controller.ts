@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Req, UseGuards } from '@nestjs/common';
 import type { Request } from 'express';
 import { JwtAuthGuard, type AuthenticatedRequest } from './auth.guard.js';
-import { CompleteLessonDto, SimulatorDto, SubmitFlagDto } from './wazuquest.dto.js';
+import { CompleteLessonDto, RevealFlagDto, SimulatorDto, SubmitFlagDto } from './wazuquest.dto.js';
 import { WazuQuestService } from './wazuquest.service.js';
 
 @Controller()
@@ -63,6 +63,12 @@ export class WazuQuestController {
       request.headers['user-agent'],
       request.ip
     );
+  }
+
+  @Post('challenges/:slug/reveal-flag')
+  @UseGuards(JwtAuthGuard)
+  revealFlag(@Param('slug') slug: string, @Body() body: RevealFlagDto, @Req() request: AuthenticatedRequest) {
+    return this.service.revealFlag(request.user.sub, slug, body);
   }
 
   @Get('leaderboard')

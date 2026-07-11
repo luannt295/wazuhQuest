@@ -10,6 +10,7 @@ import {
   updateStreak
 } from '@wazuquest/shared';
 import { PrismaService } from './prisma.service.js';
+import type { RevealFlagDto } from './wazuquest.dto.js';
 
 @Injectable()
 export class WazuQuestService {
@@ -197,6 +198,57 @@ export class WazuQuestService {
       if (session.challenge.slug.includes('7')) await this.grantAchievement(tx, userId, 'brute-force-hunter');
       return { success: true, xpAwarded: xp, message: 'FLAG accepted. XP granted.' };
     });
+  }
+
+  async revealFlag(userId: string, slug: string, body: RevealFlagDto) {
+    const session = await this.prisma.challengeSession.findFirst({
+      where: { id: body.sessionId, userId, status: 'ACTIVE' },
+      include: { challenge: true }
+    });
+    if (!session || session.challenge.slug !== slug) throw new NotFoundException('Challenge session not found');
+    if (session.expiresAt.getTime() < Date.now()) throw new BadRequestException('Challenge session expired');
+
+    const condition = session.challenge.condition as {
+      requiredDecoder?: string;
+      requiredRuleId?: string;
+      requiredSrcip?: string;
+      requiredUser?: string;
+      requiredDirtySignal?: string;
+    };
+    if (
+      !condition.requiredDecoder ||
+      !condition.requiredRuleId ||
+      !condition.requiredSrcip ||
+      !condition.requiredUser ||
+      !condition.requiredDirtySignal
+    ) {
+      throw new BadRequestException('This challenge does not support evidence-based FLAG reveal.');
+    }
+    const normalize = (value: string) => value.trim().toLowerCase();
+    const dirtySignal = normalize(body.dirtySignal);
+    const matches =
+      normalize(body.decoder) === normalize(condition.requiredDecoder ?? '') &&
+      normalize(body.ruleId) === normalize(condition.requiredRuleId ?? '') &&
+      normalize(body.srcip) === normalize(condition.requiredSrcip ?? '') &&
+      normalize(body.user) === normalize(condition.requiredUser ?? '') &&
+      dirtySignal.includes(normalize(condition.requiredDirtySignal ?? ''));
+
+    if (!matches) throw new BadRequestException('Evidence answers do not match the simulator output yet.');
+
+    await this.prisma.challengeSession.update({
+      where: { id: session.id },
+      data: { conditionSatisfied: true }
+    });
+
+    return {
+      flag: generateDynamicFlag({
+        userId,
+        challengeId: session.challengeId,
+        sessionId: session.id,
+        challengeSlug: session.challenge.slug,
+        secret: process.env.FLAG_HMAC_SECRET ?? 'dev-flag-secret'
+      })
+    };
   }
 
   leaderboard() {
