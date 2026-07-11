@@ -1,0 +1,7 @@
+<group name="local,sshd,">
+  <rule id="100571" level="10">
+    <if_sid>5710</if_sid>
+    <description>Local SSH brute force correlation</description>
+    <group>authentication_failed,sshd,</group>
+  </rule>
+</group>

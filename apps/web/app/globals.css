@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #070b12;
+  color: #e5edf5;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.terminal {
+  background: #05070b;
+  border: 1px solid #263241;
+  color: #a7f3d0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}

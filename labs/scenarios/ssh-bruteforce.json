@@ -1,0 +1,7 @@
+{
+  "slug": "ssh-bruteforce",
+  "title": "SSH Brute Force Boss Fight",
+  "logs": ["/var/log/auth.log"],
+  "requiredRuleId": "5710",
+  "requiredDecoder": "sshd"
+}
